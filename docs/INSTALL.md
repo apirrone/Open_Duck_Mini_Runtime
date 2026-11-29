@@ -1,20 +1,27 @@
 # Pre‑Built Duck Image (BDX V2)
 
-A ready‑to‑flash Raspberry Pi image to get your Duck up and walking in minutes. This image is a **fully configured Linux distribution** based on Raspberry Pi Os Lite 64 Bit Bookworm, that includes all required packages, scripts, and conveniences. It will be kept in sync with this repository over time.
+A ready‑to‑flash Raspberry Pi image to get your Duck up and walking in minutes. This image is a **fully configured Linux distribution** based on Raspberry Pi Os Lite 64 Bit Bookworm, that includes all required packages, scripts, and conveniences.
+
+**Download the latest image here:** [https://github.com/maxmakesstuff/Open_Duck_Mini_Runtime/releases](https://github.com/maxmakesstuff/Open_Duck_Mini_Runtime/releases)
+
+**Prefer watching over reading?** There is a full YouTube tutorial on how to install the Supercharged image, it is log 13 of the build guide: [Build an Open Duck Mini V2](https://youtube.com/playlist?list=PLZ1Ckbx73hIs)
+
+> **What is on this image?** Not the plain code of this repository, but "OpenDuck Supercharged", a community fork of the runtime by MaxMakesStuff ([repository](https://github.com/maxmakesstuff/Open_Duck_Mini_Runtime)). It adds a web interface for your phone, a guided first-time setup, and several stability, sound and animation features. Walk policy and hardware are the same as in this repo. If you want the unmodified runtime, use the manual setup from the main README instead.
 
 > This is currently only confirmed working on the Raspberry Pi Zero from the BOM
 > **Important:** This approach assumes you followed the **original build tutorial** for the unmodified Duck in this repo. Hardware and wiring must match the reference build for everything to work as intended.
 > **Very Important:** You will still have to configure the motor offsets and calibrate the IMU, also see the section below at „Must-Run Setup Scripts“, this will not work automatically!
-> If you wish to create your own release based on your self-configured Linux copy, please follow the tutorial in the duck_release_creation_tutorial.md file
+> If you wish to create your own release based on your self-configured Linux copy, please follow the tutorial in [RELEASE_GUIDE.md](RELEASE_GUIDE.md)
 
 ---
 
 ## At a Glance
 
-- **File:** `duck.iso` (compressed archive provided alongside this repo).
+- **File:** `openduckmini_supercharged_vX.Y.Z.zip` from the [releases page](https://github.com/maxmakesstuff/Open_Duck_Mini_Runtime/releases) (about 1.7 GB).
 - **Target media:** 32GB microSD cards (tested successfully on various 32GB cards).
 - **Convenience:** Foot‑switch controlled autostart for **Walk** or **Head‑Puppet** mode.
-- **Default access:** Two pre-configured WiFi-Setups, as described below.
+- **Default access:** The Duck opens its own WiFi if it finds no known network, as described below.
+- **Web interface:** Control and tune the Duck from your phone, as described below.
 
 ---
 
@@ -24,7 +31,7 @@ A ready‑to‑flash Raspberry Pi image to get your Duck up and walking in minut
 > We use the official tool for flashing provided by RaspberryPI called 'Raspberry Pi Imager'
 > You will not unpack the ZIP file containing the .ISO, but directly open the .ZIP in the imager. As we use ISO compression when building the image, trying to burn the bare .ISO file will result in an error.
 
-- The imager will allow you to flash the duck.iso image to your SD card
+- The imager will allow you to flash the downloaded .ZIP to your SD card
 - If you want, you can pre-set your home WiFi access point configuration, so you can directly connect to your Duck using SSH
 - If you want, you can set your own SSH user name and password during flashing. Please be aware that for simplicity sake, we use the standard user "bdxv2" in this readme.md file and you need to switch that out if you need a custom user name.
 
@@ -36,11 +43,13 @@ A ready‑to‑flash Raspberry Pi image to get your Duck up and walking in minut
 ## 2. First Boot: Wi‑Fi & SSH
 
 If you did not enter your home WiFi access point configuration during the flashing process, you would usually need a keyboard with USB adapter and Micro HDMI cable.
-But: No worries, we've got you covered. These are two additional ways to connect to your Duck via WiFi:
+But: No worries, we've got you covered. The Duck can make its own network access point:
 
-### 2.1 - Preferred - Let the Duck make its own network access point
+### 2.1 - Let the Duck make its own network access point
 
 - If the Duck fails to connect to any WiFi, it will open up its own WiFi called "Openduck"
+- **SSID:** `Openduck`
+- **Password:** `openduck1234`
 - You can connect your Laptop or Desktop directly to this network and then access the Duck via SSH
 - Note: This feature is always enabled, so if you take your Duck out on the road or show, this allows you to connect to it anytime
 - To disable this feature, enter the command: sudo systemctl disable openduck-wifi-fallback.service
@@ -53,16 +62,6 @@ But: No worries, we've got you covered. These are two additional ways to connect
 sudo nmcli connection down Openduck || true
 sudo nmcli connection up Openduck
 ```
-
-### 2.2 - Backup mode - Using your Phones tethering mode
-
-- The Duck has a pre-set WiFi Network, that it will always connect to, if it sees it
-- Create a temporary hotspot on your phone named `Duckspot` with password `12345678`, connect your laptop to the same hotspot, and power the Duck
-- Connect both your laptop/desktop to the WiFi
-- **SSID:** `Duckspot`  
-- **Password:** `12345678`
-
-> **Change these after setup** to prevent unauthorized access.
 
 ### SSH Access
 
@@ -100,7 +99,11 @@ This is especially relevant if you flashed the image on **Windows**.
 
 ## 4. Pair your Xbox Controller (Bluetooth)
 
-The foot‑based start relies on an active Bluetooth connection to your own gamepad. Pair it once:
+You steer the Duck with your own Xbox gamepad, so you need to pair it once.
+
+**The easy way:** Start a mode with a foot switch (see next chapter), open the web interface on your phone (see chapter 6.1) and go to the **Gamepad** tab. There you can search for your controller, pair it and also forget it again. Once paired, the Duck reconnects to it by itself.
+
+**The manual way**, if you prefer the terminal:
 
 ```bash
 sudo bluetoothctl
@@ -115,7 +118,7 @@ connect XX:XX:XX:XX:XX:XX
 quit
 ```
 
-Turn the controller on before booting the Duck to ensure the selected mode starts automatically.
+A mode also starts without the controller. You can switch the controller on later and it will be picked up.
 
 ---
 
@@ -127,7 +130,8 @@ This image includes a convenience service that chooses the startup mode based on
 - **Left foot pressed (looking at the robot from the front):** **Head‑Puppet** mode starts.
 - **Right foot pressed (looking at the robot from the front):** **Walk** mode starts.
 
-> **Requirement:** An **Xbox** gamepad must be powered on and connected via Bluetooth, otherwise the script will fail (error clicking noise in the speaker). Pair your own controller first (see below).
+> You will hear a short voice announcement telling you which mode is starting, as soon as the speaker is switched on in your configuration.
+> **Important:** Do not start Walk mode before you ran the first-time setup (see "Must-Run Setup" below). Without your own motor offsets the Duck will not walk properly.
 
 ### Service Management
 
@@ -156,17 +160,36 @@ Since the whole project is isolated inside of a virtual environment on the Raspb
 
 ---
 
-## 6.2 Must‑Run Setup Scripts
+## 6.1 The web interface
 
-Every Duck is slightly different. Before serious use, **run the configuration scripts** included in this repository/image. Check the main readme.md of the Open Duck Mini Runtime repository to learn how to do this.
+While Walk or Head‑Puppet mode is running, the Duck serves a control page for your phone or laptop:
 
-- **IMU configuration / calibration**
-- **Motor configuration**
-- **Xbox Bluetooth pairing** (see above)
+- Connected to the Duck's own "Openduck" WiFi: open `http://10.42.0.1:8080`
+- In your home WiFi: open `http://bdxv2.local:8080`
+
+There you can steer, tune the walk, pair the gamepad, set the volume and switch the animations and sounds on and off. The full manual for all of this lives in the fork: [User Guide](https://github.com/maxmakesstuff/Open_Duck_Mini_Runtime/blob/Open-Duck-Supercharged-v2.5/docs/USER_GUIDE.md).
+
+---
+
+## 6.2 Must‑Run Setup
+
+Every Duck is slightly different. Before the first walk you **have to run the first-time setup** once. It is a guided script that takes you through all steps in the right order, and you can skip steps and continue later:
+
+```bash
+cd ~/Open_Duck_Mini_Runtime
+python scripts/first_time_setup.py
+```
+
+It takes care of:
+
 - **Creation of duck_config.json in home folder**
+- **Motor configuration and motor offsets**
+- **IMU calibration and trim** (always do this after the motor offsets, not before)
+- **Which extras your Duck has** (speaker, eyes, antennas, camera). They are all switched off on a fresh image, so no sound and dark eyes are normal until you switched them on here
+- **Xbox Bluetooth pairing** (or use the Gamepad tab, see above)
 
 > Motor and sensor offsets and device IDs differ across builds; re‑using someone else’s values will cause poor tracking or unstable motion.
-> Configuration is stored in the duck_config.json file - you can find an example in the home folder
+> Configuration is stored in the duck_config.json file in the home folder, the setup creates it for you
 > Please be aware the Duck will NOT START before you take care of these setup steps
 
 ---
@@ -179,11 +202,13 @@ Every Duck is slightly different. Before serious use, **run the configuration sc
 - **Nothing starts at boot:**  
   - Ensure **neither** foot switch is stuck pressed if you expect idle.  
   - Ensure the correct foot is pressed if you expect Head‑Puppet or Walk mode.  
-  - Verify the **Xbox controller is paired and powered on**.
+  - Check the service status with the commands from chapter 5.
+- **No sound, eyes stay dark:**  
+  - The extras are switched off on a fresh image. Switch them on in the first-time setup.
 - **Only ~7GB available on a 32GB card:**  
   - Run the **Expand the Filesystem** step above.
 - **Motion feels off:**  
-  - Re‑run the **IMU** and **Motor** configuration scripts.
+  - Re‑run the motor offsets and afterwards the IMU trim in the first-time setup.
 - **Security reminders:**  
   - Change the default Wi‑Fi and SSH credentials as part of your initial setup, so you don't get Duck-napped!
 
@@ -211,7 +236,7 @@ python head_puppet.py
 
 ## Notes & Expectations
 
-- This image is maintained to track this repository, but **hardware parity** with the reference build is assumed.
+- This image is built from the OpenDuck Supercharged fork and not from this repository directly. **Hardware parity** with the reference build is assumed.
 - If you customize wiring, sensors, or motors, adjust the configuration scripts accordingly.
 - For production or public demos, secure your Duck: change all credentials, disable unneeded services, and restrict network access.
 
