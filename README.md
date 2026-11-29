@@ -2,11 +2,17 @@
 
 ## Simplified install via pre-built Duck image
 
-As an alternative to setting up everything manually, the image release (current version: 0.2.3), available in the releases section of this repository, provides a ready-to-flash system image for the Open Duck Mini platform. It is tested to work on Open Duck hardware built to the standard specs.
+As an alternative to setting up everything manually, there is a ready-to-flash system image for the Open Duck Mini platform. It is tested to work on Open Duck hardware built to the standard specs.
 
-The image includes all essential runtime dependencies, autostart scripts, and environment configurations pre-installed. It is optimized for first-boot setup, ensuring plug-and-play operation of walking, puppet, and control modules after you add your configuration data. This image is currently only tested on the Raspberry Pi Zero 2W and based on Raspberry Pi OS Lite (64-Bit). If you run into issues with the pre-built image or have any feedback, please message MaxMakesStuff on the Discord community.
+**Download:** [latest image release](https://github.com/maxmakesstuff/Open_Duck_Mini_Runtime/releases) (hosted in the fork of MaxMakesStuff, who builds and maintains the image, so new versions show up there first).
 
-Please follow the instructions in "INSTALL.md" in the docs folder closely to use this image file. If you wish to compile and publish your own release, you can learn how to do so by following "RELEASE_GUIDE.md".
+Good to know before you flash: The image does not contain the plain code of this repository. It runs "OpenDuck Supercharged", a community fork of this runtime that adds a phone web interface, a guided first-time setup and a couple of stability and animation features on top. The walk policy and the hardware are the same as described here. If you want the unmodified runtime, follow the manual setup below instead.
+
+The image includes all essential runtime dependencies, autostart scripts, and environment configurations pre-installed. It is optimized for first-boot setup, so walking, puppet, and control modules work after you ran the first-time setup for your Duck. This image is currently only tested on the Raspberry Pi Zero 2W and based on Raspberry Pi OS Lite (64-Bit). If you run into issues with the pre-built image or have any feedback, please message MaxMakesStuff on the Discord community.
+
+Please follow the instructions in [docs/INSTALL.md](docs/INSTALL.md) closely to use this image file. There is also a full YouTube tutorial on how to install the image, it is log 13 of the build guide: [Build an Open Duck Mini V2](https://youtube.com/playlist?list=PLZ1Ckbx73hIs). If you wish to compile and publish your own release, you can learn how to do so by following [docs/RELEASE_GUIDE.md](docs/RELEASE_GUIDE.md).
+
+Follow below steps only if you wish to start from scratch:
 
 ## Raspberry Pi zero 2W setup
 
